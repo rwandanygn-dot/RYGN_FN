@@ -1,15 +1,13 @@
-import { Panel } from '@/components/dashboard/panel'
 import { PageHeader } from '@/components/dashboard/page-header'
-import { PostsTable } from '@/components/dashboard/posts-table'
 import {
   OverviewStats,
   PendingApprovals,
   QuickActions,
+  RecentPosts,
   SignupsChart,
   UpcomingEvents,
   UsersByCategory,
 } from '@/components/dashboard/overview'
-import { POSTS } from '@/lib/dashboard/sample-data'
 
 export default function DashboardPage() {
   return (
@@ -19,7 +17,7 @@ export default function DashboardPage() {
         description="What’s happening across RYGN this month."
         actions={
           <span className="rounded-full border border-dashed border-gray-300 px-3 py-1 text-xs font-medium text-gray-600">
-            Users are live · events &amp; charts are sample data
+            Users, events &amp; news are live · charts are sample data
           </span>
         }
       />
@@ -37,9 +35,7 @@ export default function DashboardPage() {
         <UsersByCategory />
       </div>
 
-      <Panel title="Recent events & news" action={{ label: 'Open Events & News', href: '/dashboard/events' }} flush className="mt-6 pb-2">
-        <PostsTable posts={POSTS.slice(0, 4)} />
-      </Panel>
+      <RecentPosts />
     </>
   )
 }

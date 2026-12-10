@@ -6,6 +6,9 @@ import { CorePillars } from '@/components/home/core-pillars';
 import { NewsSection } from '@/components/home/news-section';
 import { NewsletterSection } from '@/components/home/newsletter-section';
 
+// The news section is refreshed from the API at most once a minute.
+export const revalidate = 60;
+
 export default function Home() {
   return (
     <>

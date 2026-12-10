@@ -1,13 +1,18 @@
-import { Pencil } from 'lucide-react'
+import Link from 'next/link'
+import { MapPin, Pencil } from 'lucide-react'
 import { StatusBadge } from '@/components/brand/badge'
-import { Button } from '@/components/brand/button'
-import type { Post } from '@/lib/dashboard/sample-data'
+import { buttonVariants } from '@/components/brand/button'
+import type { Content } from '@/lib/api/contents'
+import { CONTENT_STATUS_LABELS, TYPE_LABELS, formatEventDates, formatShortDate } from '@/lib/contents'
+import { fullName } from '@/lib/users'
 import { Td, Th } from './panel'
 
-/** Events & news table. The dashboard shows a compact version; the Events page adds visibility + edit. */
-export function PostsTable({ posts, full = false }: { posts: Post[]; full?: boolean }) {
+export const editHref = (id: string) => `/dashboard/events/${id}`
+
+/** Events & news table. The overview shows a compact version; the Events & News page adds dates and an edit button. */
+export function PostsTable({ posts, full = false, emptyText = 'No posts match your filters.' }: { posts: Content[]; full?: boolean; emptyText?: string }) {
   if (posts.length === 0) {
-    return <p className="px-6 py-12 text-center text-sm text-gray-500">No posts match your filters.</p>
+    return <p className="px-6 py-12 text-center text-sm text-gray-500">{emptyText}</p>
   }
 
   return (
@@ -17,8 +22,8 @@ export function PostsTable({ posts, full = false }: { posts: Post[]; full?: bool
           <tr>
             <Th>Title</Th>
             <Th>Type</Th>
+            {full && <Th>When</Th>}
             <Th>Author</Th>
-            {full && <Th>Visibility</Th>}
             <Th>Status</Th>
             <Th>Updated</Th>
             {full && <Th className="sr-only">Actions</Th>}
@@ -27,20 +32,40 @@ export function PostsTable({ posts, full = false }: { posts: Post[]; full?: bool
         <tbody className="divide-y divide-gray-100">
           {posts.map((post) => (
             <tr key={post.id} className="hover:bg-rygn-surface/60">
-              <Td className="font-semibold text-rygn-navy">{post.title}</Td>
-              <Td className="text-gray-600">{post.type}</Td>
-              <Td className="whitespace-nowrap text-gray-600">{post.author}</Td>
-              {full && <Td className="whitespace-nowrap text-gray-600">{post.visibility}</Td>}
               <Td>
-                <StatusBadge status={post.status} />
+                <Link href={editHref(post.id)} className="font-semibold text-rygn-navy hover:underline">
+                  {post.title}
+                </Link>
+                {post.category && <p className="mt-0.5 text-xs text-gray-500">{post.category}</p>}
               </Td>
-              <Td className="whitespace-nowrap text-gray-600">{post.updated}</Td>
+              <Td className="text-gray-600">{TYPE_LABELS[post.type]}</Td>
+              {full && (
+                <Td className="text-gray-600">
+                  {post.type === 'EVENT' && post.eventStartAt ? (
+                    <>
+                      <span className="whitespace-nowrap">{formatEventDates(post.eventStartAt, post.eventEndAt)}</span>
+                      {post.location && (
+                        <span className="mt-0.5 flex items-center gap-1 text-xs text-gray-500">
+                          <MapPin className="h-3 w-3" /> {post.location}
+                        </span>
+                      )}
+                    </>
+                  ) : (
+                    <span className="whitespace-nowrap">{post.publishedAt ? `Published ${formatShortDate(post.publishedAt)}` : '—'}</span>
+                  )}
+                </Td>
+              )}
+              <Td className="whitespace-nowrap text-gray-600">{post.createdBy ? fullName(post.createdBy) : '—'}</Td>
+              <Td>
+                <StatusBadge status={CONTENT_STATUS_LABELS[post.status]} />
+              </Td>
+              <Td className="whitespace-nowrap text-gray-600">{formatShortDate(post.updatedAt)}</Td>
               {full && (
                 <Td className="text-right">
-                  <Button variant="outline" size="sm" aria-label={`Edit ${post.title}`}>
+                  <Link href={editHref(post.id)} className={buttonVariants({ variant: 'outline', size: 'sm' })} aria-label={`Edit ${post.title}`}>
                     <Pencil className="h-4 w-4" />
                     Edit
-                  </Button>
+                  </Link>
                 </Td>
               )}
             </tr>

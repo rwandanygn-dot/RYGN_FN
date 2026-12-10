@@ -59,7 +59,7 @@ export class ApiError extends Error {
 }
 
 export interface RequestOptions extends Omit<RequestInit, 'body'> {
-  /** JSON body; serialized for you. */
+  /** JSON body (serialized for you), or FormData to upload files (sent as multipart). */
   body?: unknown;
   /** Attach the access token and refresh it on 401. Default true. */
   auth?: boolean;
@@ -67,6 +67,8 @@ export interface RequestOptions extends Omit<RequestInit, 'body'> {
 
 async function send<T>(path: string, { body, auth = true, headers, ...init }: RequestOptions): Promise<ApiSuccess<T>> {
   const token = auth ? useAuthStore.getState().accessToken : null;
+  // The browser sets the multipart Content-Type (with its boundary) for FormData itself.
+  const isForm = typeof FormData !== 'undefined' && body instanceof FormData;
 
   let res: Response;
   try {
@@ -75,11 +77,11 @@ async function send<T>(path: string, { body, auth = true, headers, ...init }: Re
       credentials: 'include', // sends the httpOnly refresh cookie to /auth routes
       headers: {
         Accept: 'application/json',
-        ...(body !== undefined && { 'Content-Type': 'application/json' }),
+        ...(body !== undefined && !isForm && { 'Content-Type': 'application/json' }),
         ...(token && { Authorization: `Bearer ${token}` }),
         ...headers,
       },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: isForm ? body : body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
     throw new ApiError('Cannot reach the server. Check your connection and try again.', 0, 'NETWORK_ERROR');

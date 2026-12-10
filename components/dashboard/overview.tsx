@@ -12,20 +12,19 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { Avatar } from '@/components/brand/avatar'
+import { StatusBadge } from '@/components/brand/badge'
 import { SelectInput } from '@/components/brand/form'
 import { useCan } from '@/hooks/use-auth'
+import { useContentStats, useContents } from '@/hooks/use-contents'
 import { useUserCounts, useUsers } from '@/hooks/use-users'
-import {
-  MONTHLY_SIGNUPS,
-  OVERVIEW_STATS,
-  UPCOMING_EVENTS,
-  USERS_BY_CATEGORY,
-} from '@/lib/dashboard/sample-data'
+import { CONTENT_STATUS_LABELS, TIME_ZONE, formatEventDates } from '@/lib/contents'
+import { MONTHLY_SIGNUPS, USERS_BY_CATEGORY } from '@/lib/dashboard/sample-data'
 import { formatDate, fullName } from '@/lib/users'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/store/auth-store'
 import type { Permission } from '@/store/types'
 import { Panel } from './panel'
+import { PostsTable, editHref } from './posts-table'
 
 const ICON_TONE = {
   blue: 'bg-rygn-blue/10 text-rygn-blue-dark',
@@ -64,10 +63,23 @@ export function StatCard({
 
 const PENDING_TAB = '/dashboard/users?tab=PENDING'
 
-/** Top stat cards: user numbers are live, events/news are sample until that API exists. */
+/** Events that haven't ended, soonest first (staff also see drafts). */
+const UPCOMING = { limit: 3, upcoming: true, sortBy: 'eventStartAt', sortOrder: 'asc' } as const
+
+const dayMonth = (iso: string) => {
+  const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-GB', { timeZone: TIME_ZONE, ...o }).format(new Date(iso))
+  return { day: fmt({ day: '2-digit' }), month: fmt({ month: 'short' }).toUpperCase(), short: fmt({ day: 'numeric', month: 'short' }) }
+}
+
+/** Top stat cards (all live). */
 export function OverviewStats() {
   const canReadUsers = useCan('user:read')
+  const canReadContent = useCan('content:read')
   const counts = useUserCounts().data
+  const upcoming = useContents(UPCOMING).data
+  const publishedNews = useContents({ limit: 1, type: 'NEWS', status: 'PUBLISHED' }).data?.meta.total
+  const drafts = useContentStats().data?.totals.byStatus.DRAFT
+  const next = upcoming?.items[0]?.eventStartAt
   return (
     <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
       {canReadUsers && (
@@ -76,8 +88,24 @@ export function OverviewStats() {
           <StatCard label="Pending verification" icon={Clock} tone="yellow" value={counts?.PENDING} note="Waiting to verify their email" />
         </>
       )}
-      <StatCard label="Upcoming events" icon={CalendarDays} tone="navy" {...OVERVIEW_STATS.upcomingEvents} />
-      <StatCard label="News published" icon={FileText} tone="green" {...OVERVIEW_STATS.newsPublished} />
+      {canReadContent && (
+        <>
+          <StatCard
+            label="Upcoming events"
+            icon={CalendarDays}
+            tone="navy"
+            value={upcoming?.meta.total}
+            note={next ? `Next: ${dayMonth(next).short}` : 'Nothing scheduled'}
+          />
+          <StatCard
+            label="News published"
+            icon={FileText}
+            tone="green"
+            value={publishedNews}
+            note={drafts === undefined ? 'Loading…' : `${drafts} draft${drafts === 1 ? '' : 's'} waiting (news and events)`}
+          />
+        </>
+      )}
     </div>
   )
 }
@@ -116,8 +144,8 @@ export function SignupsChart() {
 // Kept in this client module: icon components can't be passed as props from a Server Component.
 const QUICK_ACTIONS: { label: string; href: string; icon: LucideIcon; permission?: Permission }[] = [
   { label: 'Manage users', href: '/dashboard/users', icon: UserCheck, permission: 'user:read' },
-  { label: 'Write news', href: '/dashboard/events', icon: FileText },
-  { label: 'Create event', href: '/dashboard/events', icon: CalendarPlus },
+  { label: 'Write news', href: '/dashboard/events/new?type=NEWS', icon: FileText, permission: 'content:create' },
+  { label: 'Create event', href: '/dashboard/events/new?type=EVENT', icon: CalendarPlus, permission: 'content:create' },
   { label: 'Open messages', href: '/dashboard/messages', icon: MessageSquare },
 ]
 
@@ -171,22 +199,51 @@ export function PendingApprovals() {
 }
 
 export function UpcomingEvents() {
+  const canReadContent = useCan('content:read')
+  const { data, isPending, error } = useContents(UPCOMING)
+  const events = data?.items ?? []
+  if (!canReadContent) return null
+
   return (
     <Panel title="Upcoming events" action={{ label: 'All events', href: '/dashboard/events' }}>
       <ul className="divide-y divide-gray-100 border-t border-gray-100">
-        {UPCOMING_EVENTS.map((e) => (
-          <li key={e.id} className="flex items-center gap-4 py-4">
-            <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl bg-rygn-navy">
-              <span className="text-[11px] font-bold text-rygn-yellow">{e.month}</span>
-              <span className="font-heading text-xl font-extrabold leading-none text-white">{e.day}</span>
-            </div>
-            <div className="min-w-0">
-              <p className="font-semibold">{e.title}</p>
-              <p className="text-sm text-gray-500">{e.details}</p>
-            </div>
-          </li>
-        ))}
+        {events.map((e) => {
+          const { day, month } = dayMonth(e.eventStartAt!)
+          return (
+            <li key={e.id}>
+              <Link href={editHref(e.id)} className="flex items-center gap-4 py-4 hover:opacity-80">
+                <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl bg-rygn-navy">
+                  <span className="text-[11px] font-bold text-rygn-yellow">{month}</span>
+                  <span className="font-heading text-xl font-extrabold leading-none text-white">{day}</span>
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold">{e.title}</p>
+                  <p className="text-sm text-gray-500">
+                    {[formatEventDates(e.eventStartAt!, e.eventEndAt), e.location].filter(Boolean).join(' · ')}
+                  </p>
+                </div>
+                {e.status !== 'PUBLISHED' && <StatusBadge status={CONTENT_STATUS_LABELS[e.status]} />}
+              </Link>
+            </li>
+          )
+        })}
       </ul>
+      {!isPending && events.length === 0 && (
+        <p className="py-6 text-center text-sm text-gray-500">{error ? error.message : 'No upcoming events.'}</p>
+      )}
+    </Panel>
+  )
+}
+
+/** The most recently changed posts (live). */
+export function RecentPosts() {
+  const canReadContent = useCan('content:read')
+  const { data } = useContents({ limit: 4, sortBy: 'updatedAt' })
+  if (!canReadContent) return null
+
+  return (
+    <Panel title="Recent events & news" action={{ label: 'Open Events & News', href: '/dashboard/events' }} flush className="mt-6 pb-2">
+      <PostsTable posts={data?.items ?? []} emptyText={data ? 'No posts yet.' : 'Loading…'} />
     </Panel>
   )
 }

@@ -29,6 +29,7 @@ export const STATUS_TONE: Record<string, Tone> = {
   'In review': 'yellow',
   Pending: 'yellow',
   Draft: 'gray',
+  Archived: 'blue',
   Suspended: 'red',
 }
 
