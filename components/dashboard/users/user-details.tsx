@@ -15,6 +15,7 @@ import {
 } from '@/hooks/use-users'
 import type { User } from '@/lib/api/users'
 import { ROLE_OPTIONS, STATUS_LABELS, formatDate, fullName } from '@/lib/users'
+import { UserPermissionsPanel } from './user-permissions'
 import type { UserRole } from '@/store/types'
 
 function Detail({ label, value }: { label: string; value: string }) {
@@ -109,6 +110,7 @@ function DeleteUser({ user }: { user: User }) {
 export function UserDetails({ user, isSelf }: { user: User; isSelf: boolean }) {
   const canUpdate = useCan('user:update')
   const canDelete = useCan('user:delete')
+  const canManagePermissions = useCan('role:manage')
   const name = fullName(user)
 
   return (
@@ -134,6 +136,7 @@ export function UserDetails({ user, isSelf }: { user: User; isSelf: boolean }) {
         <div className="space-y-3">
           {canUpdate && <ManageUser user={user} />}
           {canDelete && <DeleteUser user={user} />}
+          {canManagePermissions && <UserPermissionsPanel userId={user.id} />}
         </div>
       )}
     </aside>

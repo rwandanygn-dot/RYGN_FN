@@ -12,6 +12,7 @@ import {
 } from '@/lib/api/auth';
 import type { ApiError } from '@/lib/api/client';
 import { invitationsApi, type AcceptInvitationInput } from '@/lib/api/invitations';
+import { announceAuthChange } from '@/lib/auth-sync';
 import { useAuthStore } from '@/store/auth-store';
 import type { CurrentUser, Permission } from '@/store/types';
 import { useApiMutation } from './use-api-mutation';
@@ -19,6 +20,7 @@ import { useApiMutation } from './use-api-mutation';
 export const authKeys = {
   all: ['auth'] as const,
   session: ['auth', 'session'] as const,
+  me: ['auth', 'me'] as const,
   sessions: ['auth', 'sessions'] as const,
   verifyEmail: (token: string) => ['auth', 'verify-email', token] as const,
   invitation: (token: string) => ['auth', 'invitation', token] as const,
@@ -39,6 +41,19 @@ export function useSession() {
     retry: false,
     staleTime: Infinity,
   });
+  // Re-read the signed-in user every minute and when the tab regains focus, so a role or
+  // permission change made by an admin shows up (menus, buttons) without signing in again.
+  useQuery({
+    queryKey: authKeys.me,
+    queryFn: async () => {
+      const fresh = await authApi.me();
+      useAuthStore.getState().setUser(fresh);
+      return fresh;
+    },
+    enabled: !!user,
+    staleTime: 60_000,
+    refetchInterval: 60_000,
+  });
   return { user, isLoading: !user && restore.isPending };
 }
 
@@ -56,6 +71,7 @@ export function useLogin() {
       setAccessToken(accessToken); // lets /auth/me authenticate
       const current = (await authApi.me().catch(() => null)) ?? { ...user, permissions: [] };
       setSession(current, accessToken); // user set last: <GuestOnly> redirects as soon as it appears
+      announceAuthChange(); // other tabs reload onto this account
       return current;
     },
   });
@@ -69,6 +85,7 @@ export function useLogout() {
     onSettled: () => {
       useAuthStore.getState().clearSession();
       queryClient.clear();
+      announceAuthChange();
     },
   });
 }
@@ -144,6 +161,7 @@ export function useLogoutAll() {
     onSuccess: () => {
       useAuthStore.getState().clearSession();
       queryClient.clear();
+      announceAuthChange();
     },
   });
 }

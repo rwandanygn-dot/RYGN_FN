@@ -1,3 +1,4 @@
+import { tokenUserId } from '@/lib/auth-sync';
 import { useAuthStore } from '@/store/auth-store';
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api/v1').replace(/\/$/, '');
@@ -108,6 +109,14 @@ export function refreshAccessToken(): Promise<string | null> {
         method: 'POST',
         auth: false,
       });
+      // The cookie belongs to whoever signed in last in this browser. If that isn't the
+      // user this tab shows, reload so the page can't act as one account while showing another.
+      const shown = useAuthStore.getState().user;
+      if (shown && tokenUserId(data.accessToken) !== shown.id) {
+        useAuthStore.getState().clearSession();
+        window.location.reload();
+        return null;
+      }
       useAuthStore.getState().setAccessToken(data.accessToken);
       return data.accessToken;
     } catch {
