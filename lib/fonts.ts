@@ -1,12 +1,17 @@
-import { Inter, Montserrat } from 'next/font/google'
+import localFont from 'next/font/local'
 
-/** Body text for the dashboard and register screens (Tailwind: font-ui). */
-export const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
+
+export const inter = localFont({
+  src: '../app/fonts/inter-latin.woff2',
+  weight: '100 900',
+  variable: '--font-inter',
+  display: 'swap',
+})
 
 /** Headings (Tailwind: font-heading). */
-export const montserrat = Montserrat({
-  subsets: ['latin'],
-  weight: ['700', '800'],
+export const montserrat = localFont({
+  src: '../app/fonts/montserrat-latin.woff2',
+  weight: '700 800',
   variable: '--font-montserrat',
   display: 'swap',
 })
