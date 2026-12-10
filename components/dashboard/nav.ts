@@ -16,7 +16,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Dashboard', href: DASHBOARD_HOME, icon: House },
   { label: 'Users', href: '/dashboard/users', icon: Users, permission: 'user:read' },
   { label: 'Roles', href: '/dashboard/roles', icon: ShieldCheck, permission: 'role:manage' },
-  { label: 'Events & News', href: '/dashboard/events', icon: CalendarDays },
+  { label: 'Events & News', href: '/dashboard/events', icon: CalendarDays, permission: 'content:read' },
   { label: 'Messages', href: '/dashboard/messages', icon: MessageSquare },
   { label: 'My account', href: PROFILE_HREF, icon: UserCog },
 ]

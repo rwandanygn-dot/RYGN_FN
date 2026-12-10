@@ -1,9 +1,13 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { NewsCard } from '@/components/news/news-card';
-import { newsStories } from '@/lib/news-stories';
+import { getPublishedContents } from '@/lib/public-contents';
 
-export function NewsSection() {
+/** The latest published news and events (the home page refreshes them every minute). */
+export async function NewsSection() {
+  const stories = await getPublishedContents({ limit: 4 });
+  if (stories.length === 0) return null;
+
   return (
     <section className="py-16 md:py-24 bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -27,8 +31,8 @@ export function NewsSection() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {newsStories.map((story) => (
-            <NewsCard key={story.slug} story={story} />
+          {stories.map((story) => (
+            <NewsCard key={story.id} story={story} />
           ))}
         </div>
       </div>
