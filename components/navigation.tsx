@@ -4,11 +4,17 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Menu, X } from 'lucide-react';
 import { useNavigationStore } from '@/store';
+import { selectIsAuthenticated, useAuthStore } from '@/store/auth-store';
 
 export function Navigation() {
   const isOpen = useNavigationStore((state) => state.isMobileMenuOpen);
   const toggleMobileMenu = useNavigationStore((state) => state.toggleMobileMenu);
   const closeMobileMenu = useNavigationStore((state) => state.closeMobileMenu);
+  // Signed-in members go straight to their dashboard instead of the login form.
+  const isSignedIn = useAuthStore(selectIsAuthenticated);
+  const account = isSignedIn
+    ? { href: '/dashboard', label: 'Dashboard' }
+    : { href: '/login', label: 'Login' };
 
   const navItems = [
     { href: '/', label: 'Home' },
@@ -51,7 +57,7 @@ export function Navigation() {
             ))}
           </div>
 
-          {/* Join Us & Donate Buttons and Mobile Menu Button */}
+          {/* Join Us, Donate & Log in Buttons and Mobile Menu Button */}
           <div className="flex items-center gap-2 sm:gap-3">
             <Link
               href="/get-involved"
@@ -64,6 +70,12 @@ export function Navigation() {
               className="hidden sm:inline-block bg-[#2d9c4a] text-white px-5 py-2 rounded hover:bg-[#239a41] transition-colors font-medium text-sm"
             >
               Donate
+            </Link>
+            <Link
+              href={account.href}
+              className="hidden sm:inline-block bg-[#1a3a52] text-white px-5 py-2 rounded hover:bg-[#0f2847] transition-colors font-semibold text-sm"
+            >
+              {account.label}
             </Link>
 
             {/* Mobile Menu Toggle */}
@@ -94,7 +106,7 @@ export function Navigation() {
                 {item.label}
               </Link>
             ))}
-            <div className="grid grid-cols-2 gap-2 px-4 pt-2">
+            <div className="grid grid-cols-3 gap-2 px-4 pt-2">
               <Link
                 href="/get-involved"
                 className="block bg-[#1a3a52] text-white px-4 py-2 rounded hover:bg-[#0f2847] transition-colors font-medium text-center text-sm"
@@ -108,6 +120,13 @@ export function Navigation() {
                 onClick={closeMobileMenu}
               >
                 Donate
+              </Link>
+              <Link
+                href={account.href}
+                className="block text-center bg-[#1a3a52] text-white px-4 py-2 rounded-lg hover:bg-[#0f2847] transition-colors font-semibold text-sm"
+                onClick={closeMobileMenu}
+              >
+                {account.label}
               </Link>
             </div>
           </div>
