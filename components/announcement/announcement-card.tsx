@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import { ArrowRight, CalendarDays, MapPin, X } from 'lucide-react'
+import { ArrowRight, CalendarDays, ExternalLink, MapPin, X } from 'lucide-react'
 import type { AnnouncementVariant, PublicAnnouncement } from '@/lib/api/announcements'
 import { formatEventDates } from '@/lib/contents'
 import { cn } from '@/lib/utils'
@@ -34,10 +34,10 @@ interface AnnouncementCardProps {
 /** The homepage announcement card. Used by the homepage and by the dashboard preview, so both look the same. */
 export function AnnouncementCard({ announcement: a, countdown, onClose, preview = false }: AnnouncementCardProps) {
   const theme = THEMES[a.variant]
-  const ctaClass = cn(
-    'inline-flex shrink-0 items-center justify-center gap-2 rounded-lg px-6 py-3 font-semibold text-white transition-colors',
-    theme.cta,
-  )
+  // With a registration link, Register is the main button and the card's own button becomes the second one.
+  const registerUrl = a.registerUrl && a.registerUrl !== a.href ? a.registerUrl : null
+  const buttonBase = 'inline-flex shrink-0 items-center justify-center gap-2 rounded-lg px-6 py-3 font-semibold text-white transition-colors'
+  const ctaClass = cn(buttonBase, registerUrl ? 'border border-white/40 hover:bg-white/10' : theme.cta)
   const cta: ReactNode = (
     <>
       {a.ctaLabel}
@@ -85,17 +85,29 @@ export function AnnouncementCard({ announcement: a, countdown, onClose, preview 
           {a.message && <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-white/80 @2xl:text-base">{a.message}</p>}
         </div>
 
-        {preview ? (
-          <span className={ctaClass}>{cta}</span>
-        ) : /^https?:\/\//.test(a.href) ? (
-          <a href={a.href} target="_blank" rel="noopener noreferrer" className={ctaClass}>
-            {cta}
-          </a>
-        ) : (
-          <Link href={a.href} className={ctaClass}>
-            {cta}
-          </Link>
-        )}
+        <div className="flex shrink-0 flex-col gap-3 @lg:flex-row">
+          {registerUrl &&
+            (preview ? (
+              <span className={cn(buttonBase, theme.cta)}>
+                Register <ExternalLink className="h-4 w-4" aria-hidden="true" />
+              </span>
+            ) : (
+              <a href={registerUrl} target="_blank" rel="noopener noreferrer" className={cn(buttonBase, theme.cta)}>
+                Register <ExternalLink className="h-4 w-4" aria-hidden="true" />
+              </a>
+            ))}
+          {preview ? (
+            <span className={ctaClass}>{cta}</span>
+          ) : /^https?:\/\//.test(a.href) ? (
+            <a href={a.href} target="_blank" rel="noopener noreferrer" className={ctaClass}>
+              {cta}
+            </a>
+          ) : (
+            <Link href={a.href} className={ctaClass}>
+              {cta}
+            </Link>
+          )}
+        </div>
       </div>
 
       {onClose && (

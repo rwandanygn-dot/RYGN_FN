@@ -1,8 +1,8 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowLeft, CalendarDays, FileText, MapPin } from 'lucide-react';
+import { ArrowLeft, CalendarDays, ExternalLink, FileText, MapPin } from 'lucide-react';
 import type { Content } from '@/lib/api/contents';
-import { TYPE_LABELS, displayDate, imageOf } from '@/lib/contents';
+import { TYPE_LABELS, displayDate, imageOf, registerUrlOf } from '@/lib/contents';
 import { Markdown } from './markdown';
 
 interface StoryContentProps {
@@ -47,6 +47,7 @@ function Attachment({ story }: StoryContentProps) {
 
 export function StoryContent({ story }: StoryContentProps) {
   const isEvent = story.type === 'EVENT';
+  const registerUrl = registerUrlOf(story);
 
   return (
     <article className="py-16 md:py-24 bg-white">
@@ -78,7 +79,7 @@ export function StoryContent({ story }: StoryContentProps) {
         </h1>
 
         {isEvent && (
-          <div className="mb-8 flex flex-col gap-2 rounded-lg bg-gray-50 px-5 py-4 text-[#1a3a52] sm:flex-row sm:gap-8">
+          <div className="mb-8 flex flex-col gap-3 rounded-lg bg-gray-50 px-5 py-4 text-[#1a3a52] sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-8">
             <p className="inline-flex items-center gap-2 font-semibold">
               <CalendarDays className="w-5 h-5 text-[#2d9c4a]" /> {displayDate(story)}
             </p>
@@ -86,6 +87,16 @@ export function StoryContent({ story }: StoryContentProps) {
               <p className="inline-flex items-center gap-2 font-semibold">
                 <MapPin className="w-5 h-5 text-[#2d9c4a]" /> {story.location}
               </p>
+            )}
+            {registerUrl && (
+              <a
+                href={registerUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#2d9c4a] px-6 py-3 font-semibold text-white transition-colors hover:bg-[#258a40] sm:ml-auto"
+              >
+                Register <ExternalLink className="w-4 h-4" aria-hidden="true" />
+              </a>
             )}
           </div>
         )}

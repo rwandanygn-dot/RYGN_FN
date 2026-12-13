@@ -25,6 +25,8 @@ export interface Content {
   eventStartAt: string | null;
   eventEndAt: string | null;
   location: string | null;
+  /** Events only: where people register (a Register button). */
+  registrationUrl: string | null;
   /** Cover image (image/webp), video (video/mp4) or document (application/pdf). */
   file: { url: string; mimeType: string } | null;
   createdBy: ContentAuthor | null;
@@ -64,6 +66,7 @@ export interface ContentInput {
   eventStartAt: string | null;
   eventEndAt: string | null;
   location: string | null;
+  registrationUrl: string | null;
 }
 
 /** A new file to upload, or `null` to remove the current one. Leave undefined to keep it. */
@@ -85,7 +88,7 @@ export interface ContentCategory {
 }
 
 /** Limits enforced by rygn_be content.validator. */
-export const CONTENT_LIMITS = { title: 200, category: 50, excerpt: 300, location: 200, body: 50_000 } as const;
+export const CONTENT_LIMITS = { title: 200, category: 50, excerpt: 300, location: 200, registrationUrl: 500, body: 50_000 } as const;
 
 /** File types rygn_be accepts (config/upload.ts). */
 export const ACCEPTED_FILE_TYPES = 'image/jpeg,image/png,image/webp,image/gif,application/pdf,video/mp4';

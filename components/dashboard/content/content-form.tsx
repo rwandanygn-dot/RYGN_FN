@@ -31,6 +31,7 @@ interface FormValues {
   eventStart: string
   eventEnd: string
   location: string
+  registrationUrl: string
 }
 
 const toValues = (content: Content | undefined, type: ContentType): FormValues => ({
@@ -43,6 +44,7 @@ const toValues = (content: Content | undefined, type: ContentType): FormValues =
   eventStart: toLocalInput(content?.eventStartAt ?? null),
   eventEnd: toLocalInput(content?.eventEndAt ?? null),
   location: content?.location ?? '',
+  registrationUrl: content?.registrationUrl ?? '',
 })
 
 const orNull = (value: string) => value.trim() || null
@@ -59,6 +61,7 @@ function toInput(values: FormValues, isEdit: boolean): ContentInput {
     eventStartAt: isEvent ? fromLocalInput(values.eventStart) : null,
     eventEndAt: isEvent ? fromLocalInput(values.eventEnd) : null,
     location: isEvent ? orNull(values.location) : null,
+    registrationUrl: isEvent ? orNull(values.registrationUrl) : null,
   }
 }
 
@@ -69,6 +72,8 @@ function validate(values: FormValues): Record<string, string> {
   if (values.type === 'EVENT') {
     if (!values.eventStart) errors.eventStartAt = 'Required for events'
     else if (values.eventEnd && values.eventEnd < values.eventStart) errors.eventEndAt = 'Cannot be before the start'
+    const link = values.registrationUrl.trim()
+    if (link && !/^https?:\/\/\S+\.\S+/.test(link)) errors.registrationUrl = 'Use a full web address starting with https://'
   }
   return errors
 }
@@ -298,6 +303,14 @@ export function ContentForm({ content, defaultType = 'NEWS' }: { content?: Conte
           </div>
           <Field label="Place (optional)" htmlFor="location" error={errors.location}>
             <TextInput id="location" placeholder="e.g. University of Rwanda, Kigali" value={values.location} maxLength={CONTENT_LIMITS.location} disabled={!canSave} showError={false} error={errors.location} onChange={(e) => set('location', e.target.value)} />
+          </Field>
+          <Field
+            label="Registration link (optional)"
+            htmlFor="registrationUrl"
+            error={errors.registrationUrl}
+            hint="Adds a Register button on the event card, the event page and the homepage card, until the event ends."
+          >
+            <TextInput id="registrationUrl" placeholder="https://forms.gle/…" value={values.registrationUrl} maxLength={CONTENT_LIMITS.registrationUrl} disabled={!canSave} showError={false} error={errors.registrationUrl} onChange={(e) => set('registrationUrl', e.target.value)} />
           </Field>
         </Section>
       )}

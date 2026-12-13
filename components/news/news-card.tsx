@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowRight, MapPin } from 'lucide-react';
+import { ArrowRight, ExternalLink, MapPin } from 'lucide-react';
 import type { Content } from '@/lib/api/contents';
-import { FALLBACK_IMAGE, TYPE_LABELS, displayDate, excerptOf, imageOf } from '@/lib/contents';
+import { FALLBACK_IMAGE, TYPE_LABELS, displayDate, excerptOf, imageOf, registerUrlOf } from '@/lib/contents';
 
 interface NewsCardProps {
   story: Content;
@@ -10,6 +10,7 @@ interface NewsCardProps {
 
 export function NewsCard({ story }: NewsCardProps) {
   const badge = story.category ?? TYPE_LABELS[story.type];
+  const registerUrl = registerUrlOf(story);
 
   return (
     <article className="bg-white rounded-lg overflow-hidden shadow-md hover:shadow-xl transition-shadow flex flex-col h-full">
@@ -46,12 +47,24 @@ export function NewsCard({ story }: NewsCardProps) {
         <p className="text-gray-600 text-sm mb-6 leading-relaxed flex-1">
           {excerptOf(story)}
         </p>
-        <Link
-          href={`/news/${story.slug}`}
-          className="text-[#2d9c4a] font-semibold hover:underline inline-flex items-center gap-2 mt-auto"
-        >
-          Read More <ArrowRight className="w-4 h-4" />
-        </Link>
+        <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-3">
+          {registerUrl && (
+            <a
+              href={registerUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#2d9c4a] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#258a40]"
+            >
+              Register <ExternalLink className="w-4 h-4" aria-hidden="true" />
+            </a>
+          )}
+          <Link
+            href={`/news/${story.slug}`}
+            className="text-[#2d9c4a] font-semibold hover:underline inline-flex items-center gap-2"
+          >
+            Read More <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
       </div>
     </article>
   );

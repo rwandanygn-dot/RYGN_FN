@@ -43,6 +43,7 @@ export function toAnnouncementContent(content: Content): AnnouncementContent {
     eventStartAt: content.eventStartAt,
     eventEndAt: content.eventEndAt,
     location: content.location,
+    registrationUrl: content.registrationUrl,
     imageUrl: imageOf(content),
   }
 }
@@ -69,6 +70,7 @@ export function toPublicAnnouncement(
       content?.type === 'EVENT' && content.eventStartAt
         ? { startAt: content.eventStartAt, endAt: content.eventEndAt, location: content.location }
         : null,
+    registerUrl: content?.type === 'EVENT' ? content.registrationUrl : null,
     endsAt: a.endsAt,
   }
 }
