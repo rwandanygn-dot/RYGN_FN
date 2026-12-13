@@ -1,4 +1,5 @@
 import { API_URL } from '@/lib/api/client'
+import type { PublicAnnouncement } from '@/lib/api/announcements'
 import type { Content, ContentType } from '@/lib/api/contents'
 
 /**
@@ -53,4 +54,17 @@ export function getUpcomingEvents(limit = 3) {
 export async function getContentBySlug(slug: string): Promise<Content | null> {
   const data = await safely(() => get<{ content: Content }>(`/contents/slug/${encodeURIComponent(slug)}`), null)
   return data?.content ?? null
+}
+
+/**
+ * The homepage announcement card, or null when there's none. The card is optional, so a failure
+ * hides it instead of breaking the homepage.
+ */
+export async function getActiveAnnouncement(): Promise<PublicAnnouncement | null> {
+  try {
+    return (await get<{ announcement: PublicAnnouncement | null }>('/announcements/active'))?.announcement ?? null
+  } catch (error) {
+    console.error('[announcements] could not load the homepage card:', (error as Error).message)
+    return null
+  }
 }

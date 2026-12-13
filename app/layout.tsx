@@ -3,6 +3,7 @@ import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 import { Providers } from './providers'
 import { inter, montserrat } from '@/lib/fonts'
+import { HideClosedAnnouncement } from '@/components/home/hide-closed-announcement'
 
 export const metadata: Metadata = {
   title: 'RYGN - Rwandan Youth Generation in Nuclear',
@@ -33,6 +34,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`bg-white ${inter.variable} ${montserrat.variable}`} data-scroll-behavior="smooth">
+      <head>
+        <HideClosedAnnouncement />
+      </head>
       <body className="font-sans antialiased bg-white">
         <Providers>{children}</Providers>
         {process.env.NODE_ENV === 'production' && <Analytics />}

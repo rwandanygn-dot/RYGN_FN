@@ -24,11 +24,14 @@ export const DOT_TONE: Record<Tone, string> = {
 /** Colour for every status used in the app, so a status looks the same everywhere. */
 export const STATUS_TONE: Record<string, Tone> = {
   Published: 'green',
+  Live: 'green',
   Active: 'green',
   Scheduled: 'blue',
   'In review': 'yellow',
   Pending: 'yellow',
   Draft: 'gray',
+  Off: 'gray',
+  Expired: 'gray',
   Archived: 'blue',
   Suspended: 'red',
 }
