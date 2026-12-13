@@ -78,6 +78,11 @@ export function isUpcoming(content: Pick<Content, 'type' | 'eventStartAt' | 'eve
   return new Date(content.eventStartAt) >= startOfToday
 }
 
+/** The registration link of an event that hasn't ended (no point registering afterwards). */
+export function registerUrlOf(content: Pick<Content, 'type' | 'eventStartAt' | 'eventEndAt' | 'registrationUrl'>): string | null {
+  return content.registrationUrl && isUpcoming(content) ? content.registrationUrl : null
+}
+
 /** Markdown → plain text, enough for a preview. */
 function plainText(markdown: string): string {
   return markdown

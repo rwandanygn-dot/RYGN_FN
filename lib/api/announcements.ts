@@ -17,6 +17,7 @@ export interface AnnouncementContent {
   eventStartAt: string | null;
   eventEndAt: string | null;
   location: string | null;
+  registrationUrl: string | null;
   imageUrl: string | null;
 }
 
@@ -57,6 +58,8 @@ export interface PublicAnnouncement {
   variant: AnnouncementVariant;
   imageUrl: string | null;
   event: { startAt: string; endAt: string | null; location: string | null } | null;
+  /** The linked event's registration link: a Register button next to the card's own button. */
+  registerUrl: string | null;
   /** When the card must disappear. */
   endsAt: string | null;
 }
