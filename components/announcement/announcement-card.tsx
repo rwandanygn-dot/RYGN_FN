@@ -5,7 +5,7 @@ import type { AnnouncementVariant, PublicAnnouncement } from '@/lib/api/announce
 import { formatEventDates } from '@/lib/contents'
 import { cn } from '@/lib/utils'
 
-/** The website's navy and green, each with the other colour as accent. */
+
 const THEMES: Record<AnnouncementVariant, { card: string; chip: string; glow: string; cta: string }> = {
   NAVY: {
     card: 'bg-[#1a3a52]',
@@ -31,10 +31,9 @@ interface AnnouncementCardProps {
   preview?: boolean
 }
 
-/** The homepage announcement card. Used by the homepage and by the dashboard preview, so both look the same. */
+
 export function AnnouncementCard({ announcement: a, countdown, onClose, preview = false }: AnnouncementCardProps) {
   const theme = THEMES[a.variant]
-  // With a registration link, Register is the main button and the card's own button becomes the second one.
   const registerUrl = a.registerUrl && a.registerUrl !== a.href ? a.registerUrl : null
   const buttonBase = 'inline-flex shrink-0 items-center justify-center gap-2 rounded-lg px-6 py-3 font-semibold text-white transition-colors'
   const ctaClass = cn(buttonBase, registerUrl ? 'border border-white/40 hover:bg-white/10' : theme.cta)
